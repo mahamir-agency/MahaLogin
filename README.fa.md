@@ -85,7 +85,7 @@
 | --- | --- | --- |
 | `MAHALOGIN_GOOGLE_SECRET` | ثابت | خواندن Google Client Secret از `wp-config.php` به‌جای پایگاه داده. |
 | `MAHALOGIN_SMS_KEY` | ثابت | خواندن کلید API کاوه‌نگار از `wp-config.php` به‌جای پایگاه داده. |
-| `mahalogin_sms_providers` | فیلتر | افزودن درگاه پیامکی دیگر. هر عضو یک کلید یکتا با `label` و تابع `send` به شکل `(string $phone, string $code): true|\WP_Error` است. |
+| `mahalogin_sms_providers` | فیلتر | افزودن درگاه پیامکی دیگر. هر عضو یک کلید یکتا با `label` و تابع `send` به شکل `(string $phone, string $code): true\|\WP_Error` است. |
 | `mahalogin_event` | اکشن | با `email_failed`، `sms_failed` یا `recovery_email_failed` برای پایش اجرا می‌شود. هیچ اطلاعات تماس، رمز یا کدی فرستاده نمی‌شود. |
 | `mahalogin_settings` | گزینه | همهٔ تنظیمات افزونه که از صفحهٔ تنظیمات مهالاگین ذخیره می‌شود. |
 

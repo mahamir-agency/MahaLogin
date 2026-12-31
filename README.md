@@ -83,7 +83,7 @@ No build step, Composer or npm is needed in the plugin.
 | --- | --- | --- |
 | `MAHALOGIN_GOOGLE_SECRET` | Constant | Read the Google Client Secret from `wp-config.php` instead of the database. |
 | `MAHALOGIN_SMS_KEY` | Constant | Read the Kavenegar API key from `wp-config.php` instead of the database. |
-| `mahalogin_sms_providers` | Filter | Add another SMS provider. An item has a unique key with `label` and a `send` callable `(string $phone, string $code): true|\WP_Error`. |
+| `mahalogin_sms_providers` | Filter | Add another SMS provider. An item has a unique key with `label` and a `send` callable `(string $phone, string $code): true\|\WP_Error`. |
 | `mahalogin_event` | Action | Fires with `email_failed`, `sms_failed` or `recovery_email_failed` for monitoring. No contact data, passwords or codes are passed. |
 | `mahalogin_settings` | Option | All plugin settings, stored from the MahaLogin settings page. |
 
