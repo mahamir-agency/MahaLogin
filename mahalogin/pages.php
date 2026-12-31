@@ -57,10 +57,8 @@ add_action('admin_init', static function () {
 });
 
 function enqueue_stage_assets(): void {
+    enqueue_login_assets();
     wp_enqueue_style('mahalogin-stage', asset('stage.css'), [], VERSION);
-    if (settings()['motion']) {
-        wp_enqueue_script('mahalogin-motion', asset('motion.js'), [], VERSION, true);
-    }
 }
 
 function page_template(string $name): string {
@@ -69,14 +67,16 @@ function page_template(string $name): string {
     return is_string($html) ? do_shortcode($html) : '';
 }
 
-add_shortcode('mahalogin_login_page', static fn() => page_template('login'));
+add_shortcode('mahalogin_login_page', static fn() => front(['heading' => 'h1']));
 add_shortcode('mahalogin_landing_page', static fn() => page_template('landing'));
 add_shortcode('mahalogin_account_url', static fn() => esc_url(account_url()));
 add_shortcode('mahalogin_home_url', static fn() => esc_url(home_url('/')));
+add_shortcode('mahalogin_logo', static fn() =>
+    '<img src="' . esc_url(logo()) . '" alt="مهامیر" width="160" height="100">');
 add_shortcode('mahalogin_brand_title', static fn() =>
     esc_html(is_user_logged_in() ? 'مدیریت حساب مهامیر' : custom_text('brand_title', 'رشد دیجیتال از اینجا شروع می‌شود.')));
 add_shortcode('mahalogin_welcome_title', static fn() =>
-    esc_html(custom_text('welcome_title', 'به مهامیر خوش اومدی.')));
+    esc_html(custom_text('welcome_title', 'به مهامیر خوش آمدید.')));
 
 
 add_filter('plugin_action_links_' . plugin_basename(__DIR__ . '/mahalogin.php'), static function (array $links): array {
@@ -88,25 +88,23 @@ add_filter('plugin_action_links_' . plugin_basename(__DIR__ . '/mahalogin.php'),
 
 function show_shortcut(): bool {
     $s = settings();
-    return $s['shortcut'] && $s['page'] && get_post_status($s['page']) === 'publish' &&
+    return !is_user_logged_in() && $s['shortcut'] && $s['page'] &&
+        get_post_status($s['page']) === 'publish' && google_ready() &&
         !is_page(array_filter([(int) $s['page'], (int) $s['destination']])) &&
-        (ready('email') || ready('google') || ready('sms'));
+        !(function_exists('is_checkout') && is_checkout());
 }
 
 add_action('wp_enqueue_scripts', static function () {
     if (show_shortcut()) {
+        enqueue_login_assets();
         wp_enqueue_style('mahalogin-shortcut', asset('shortcut.css'), [], VERSION);
     }
 });
 
 add_action('wp_footer', static function () {
-    if (!show_shortcut()) {
-        return;
+    if (show_shortcut()) {
+        google_button(settings()['signup'] ? 'ثبت‌نام با گوگل' : 'ورود با گوگل', 'mhl-floating-google');
     }
-    printf('<a class="mhl-floating-account" dir="rtl" lang="fa" href="%s">' .
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">' .
-        '<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2" stroke-linecap="round"/></svg>%s</a>',
-        esc_url(account_url()), esc_html(account_link_label()));
 });
 
 function uses_clean_layout(): bool {
@@ -136,16 +134,15 @@ add_filter('template_include', static function (string $template): string {
 }, 99);
 
 add_action('wp_enqueue_scripts', static function () {
-    if (!uses_clean_layout()) {
-        return;
-    }
-    wp_enqueue_style('mahalogin-clean', asset('clean.css'), [], VERSION);
-    $page = get_queried_object();
-    if (has_shortcode($page->post_content, 'mahalogin_login_page')) {
+    $s = settings();
+    if ($s['page'] && is_page((int) $s['page'])) {
         enqueue_login_assets();
+    }
+    if ($s['destination'] && is_page((int) $s['destination'])) {
         enqueue_stage_assets();
-    } elseif (has_shortcode($page->post_content, 'mahalogin_landing_page')) {
-        enqueue_stage_assets();
+    }
+    if (uses_clean_layout()) {
+        wp_enqueue_style('mahalogin-clean', asset('clean.css'), [], VERSION);
     }
 });
 
@@ -153,6 +150,7 @@ add_shortcode('mahalogin_account_link', static function (): string {
     if (!settings()['page'] || get_post_status(settings()['page']) !== 'publish') {
         return '';
     }
+    enqueue_brand_font();
     wp_enqueue_style('mahalogin-shortcut', asset('shortcut.css'), [], VERSION);
     return '<a class="mhl-inline-account" dir="rtl" lang="fa" href="' . esc_url(account_url()) .
         '">' . esc_html(account_link_label()) . '</a>';

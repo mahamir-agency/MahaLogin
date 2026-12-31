@@ -11,7 +11,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "mahalogin")
 DIST = os.path.join(ROOT, "dist")
-VERSION = "1.3.0"
+VERSION = "1.4.1"
 
 EXCLUDE_NAMES = {".DS_Store", "Thumbs.db", ".git", ".gitignore", ".idea", ".vscode", "node_modules"}
 EXCLUDE_EXT = {".map", ".log", ".tmp", ".bak", ".orig", ".zip", ".env"}

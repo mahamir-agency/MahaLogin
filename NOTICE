@@ -7,7 +7,9 @@ Third-party and brand assets
 - The Mahamir name and logo (assets/mahamir-logo.png) are brand assets of Mahamir Agency.
   The GPL covers the code; it does not grant rights to the Mahamir brand. Replace the logo
   and the product name in modified or redistributed copies.
-- IranYekan is a commercial font and is not included in this package. Pages use the site's
-  loaded font, with Vazirmatn and Tahoma as fallbacks.
+- IranYekan is a commercial font and is not included in this package. When the site has the
+  licensed font face installed (Elementor Pro / MegaTheme:
+  elementor-pro/megatheme/includes/fonts/iranyekanx/fontface.css), the plugin enqueues that
+  existing stylesheet; the interface CSS inherits the page font.
 - No third-party PHP or JavaScript libraries are bundled. All JavaScript is plain,
   dependency-free code in assets/.

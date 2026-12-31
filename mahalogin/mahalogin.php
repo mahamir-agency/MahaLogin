@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: MahaLogin | مهالاگین
- * Description: ورود و عضویت مهامیر با ایمیل، گوگل و کد پیامکی.
- * Version: 1.3.0
+ * Description: ورود و ثبت‌نام کاربران مهامیر با حساب گوگل.
+ * Version: 1.4.1
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Author: Mahamir Digital Agency
@@ -17,22 +17,19 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/providers.php';
 require_once __DIR__ . '/flows.php';
-require_once __DIR__ . '/recovery.php';
 require_once __DIR__ . '/interface.php';
 require_once __DIR__ . '/pages.php';
+require_once __DIR__ . '/header.php';
+require_once __DIR__ . '/site-login.php';
 
 const SETTINGS = 'mahalogin_settings';
-const VERSION = '1.3.0';
+const VERSION = '1.4.1';
 
 function settings(): array {
     return wp_parse_args(get_option(SETTINGS, []), [
-        'email' => 1, 'google' => 0, 'sms' => 0, 'signup' => 1, 'destination' => 0,
-        'page' => 0, 'shortcut' => 1, 'show_unavailable' => 1, 'layout' => 'auto',
-        'motion' => 1, 'brand_title' => '', 'welcome_title' => '',
-        'login_title' => '', 'email_label' => '', 'google_label' => '', 'sms_label' => '',
-        'shortcut_guest' => '', 'shortcut_member' => '', 'google_id' => '', 'google_secret' => '', 'sms_key' => '',
-        'sms_template' => '', 'provider' => 'kavenegar', 'logo' => 0, 'otp_length' => 6,
-        'otp_ttl' => 300, 'otp_attempts' => 5, 'otp_delay' => 60,
+        'signup' => 1, 'destination' => 0, 'page' => 0, 'shortcut' => 1, 'layout' => 'auto',
+        'brand_title' => '', 'welcome_title' => '', 'login_title' => '',
+        'shortcut_guest' => '', 'shortcut_member' => '', 'google_id' => '', 'google_secret' => '', 'logo' => 0,
     ]);
 }
 
@@ -41,38 +38,19 @@ function secret(string $key): string {
     return defined($constant) ? (string) constant($constant) : (string) settings()[$key];
 }
 
-function missing_configuration(string $method): array {
-    $s = settings();
-    if ($method === 'google') {
-        $missing = [];
-        if (!preg_match('/^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/D', $s['google_id'])) {
-            $missing[] = 'Google Client ID معتبر';
-        }
-        if (secret('google_secret') === '') {
-            $missing[] = 'Google Client Secret';
-        }
-        return $missing;
+function missing_google_configuration(): array {
+    $missing = [];
+    if (!preg_match('/^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/D', settings()['google_id'])) {
+        $missing[] = 'Google Client ID معتبر';
     }
-    if ($method === 'sms') {
-        if (!is_callable(sms_providers()[$s['provider']]['send'] ?? null)) {
-            return ['درگاه پیامکی معتبر'];
-        }
-        if ($s['provider'] === 'kavenegar') {
-            $missing = [];
-            if (!preg_match('/^[a-zA-Z0-9]{16,180}$/D', secret('sms_key'))) {
-                $missing[] = 'کلید API کاوه‌نگار';
-            }
-            if ($s['sms_template'] === '') {
-                $missing[] = 'نام الگوی VerifyLookup';
-            }
-            return $missing;
-        }
+    if (secret('google_secret') === '') {
+        $missing[] = 'Google Client Secret';
     }
-    return [];
+    return $missing;
 }
 
-function ready(string $method): bool {
-    return is_ssl() && !empty(settings()[$method]) && !missing_configuration($method);
+function google_ready(): bool {
+    return is_ssl() && !missing_google_configuration();
 }
 
 function custom_text(string $key, string $default): string {
@@ -95,16 +73,21 @@ function redirect(string $mode = '', string $notice = ''): never {
     exit;
 }
 
-function finish(\WP_User $user): never {
+function finish(\WP_User $user, string $return = ''): never {
     wp_set_current_user($user->ID);
     wp_set_auth_cookie($user->ID, false, true);
     do_action('wp_login', $user->user_login, $user);
-    after_login();
+    after_login($return);
 }
 
-function after_login(): never {
+function after_login(string $return = ''): never {
     $id = settings()['destination'];
     $target = $id && get_post_status($id) === 'publish' ? get_permalink($id) : account_url();
+    if ($return === 'checkout' && function_exists('wc_get_checkout_url')) {
+        $target = wc_get_checkout_url() ?: $target;
+    } elseif ($return === 'shop_account' && function_exists('wc_get_page_permalink')) {
+        $target = wc_get_page_permalink('myaccount') ?: $target;
+    }
     wp_safe_redirect($target, 303);
     exit;
 }

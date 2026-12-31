@@ -1,44 +1,7 @@
-body.mhl-clean-page {
-  margin:0;
-  min-height:100vh;
-  min-height:100dvh;
-  background:#f5f9fb;
+.mhl-clean-main {
+  display: grid;
+  align-content: center;
+  min-height: clamp(380px, 58vh, 680px);
+  padding: clamp(18px, 4vw, 52px) clamp(12px, 3vw, 32px);
+  background: #f4f9ff;
 }
-.mhl-clean-wrap {
-  box-sizing:border-box;
-  width:min(100%,1320px);
-  margin-inline:auto;
-  padding:clamp(10px,3vw,32px);
-  font-family:IRANYekan,IRANYekanX,IRANYekanWeb,Vazirmatn,Tahoma,sans-serif;
-}
-.mhl-clean-top {
-  display:flex;
-  justify-content:flex-end;
-  min-height:44px;
-}
-.mhl-clean-top a.mhl-clean-home {
-  display:inline-flex; align-items:center; gap:10px;
-  padding:6px 12px; color:#164d65; font-weight:600;
-  text-decoration:none; border-radius:10px;
-}
-.mhl-clean-home:hover {background:#e8f1f5;}
-.mhl-clean-home:focus-visible,.mhl-clean-skip:focus-visible {outline:2px solid #08768e;outline-offset:3px;}
-a.mhl-clean-skip {position:fixed;inset:12px auto auto 12px;z-index:100000;transform:translateY(-180%);}
-a.mhl-clean-skip:focus {transform:none;background:#fff;padding:12px;}
-.mhl-clean-main {display:block; min-width:0;}
-.mhl-clean-main #mh-account-entry,.mhl-clean-main #mh-account-arrival {margin-block-start:clamp(10px,2vw,28px);}
-body.mhl-clean-page {background:#071a2b;color:#f6fbff;}
-.mhl-clean-wrap {
-  min-height:100vh;
-  min-height:100dvh;
-  display:flex;
-  flex-direction:column;
-  padding:clamp(10px,2.3vw,26px);
-}
-.admin-bar .mhl-clean-wrap {min-height:calc(100dvh - var(--wp-admin--admin-bar--height,32px));}
-.mhl-clean-top a.mhl-clean-home {color:#d7edf3;}
-.mhl-clean-top a.mhl-clean-home:hover {background:#19384b;color:#fff;}
-.mhl-clean-skip:focus-visible,.mhl-clean-top a.mhl-clean-home:focus-visible {outline-color:#22e5e8;}
-.mhl-clean-skip:focus {color:#071a2b;}
-.mhl-clean-main {flex:1;display:grid;align-content:center;}
-.mhl-clean-main .mhl-stage {margin-block:clamp(8px,1.2vw,18px);}
