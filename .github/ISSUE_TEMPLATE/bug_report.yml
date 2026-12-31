@@ -1,0 +1,42 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Check the README, docs/TESTING.md and existing issues first.
+        You can write in English or Persian (فارسی).
+        Never paste API keys, processor tokens, customer content or database exports.
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      placeholder: "e.g. 1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "WordPress 7.2, PHP 8.4, Elementor 4.4.4, provider (Gemini / Ollama loopback / Ollama + Windows processor)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ... 2. ... 3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots (optional)
+      description: Remove personal data, API keys, processor tokens and private content before attaching.

@@ -1,0 +1,78 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+      - name: Lint PHP files
+        run: find mahalogin -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the installable ZIP
+        run: python3 tools/build-zip.py
+      - name: Verify the archive
+        run: |
+          python3 - <<'PY'
+          import re, zipfile
+
+          path = "dist/MahaLogin-1.3.0.zip"
+          with zipfile.ZipFile(path) as archive:
+              assert archive.testzip() is None
+              names = archive.namelist()
+              main = archive.read("mahalogin/mahalogin.php").decode("utf-8")
+          assert all(name.startswith("mahalogin/") for name in names)
+          assert "mahalogin/mahalogin.php" in names
+          assert not any(name.endswith(".zip") for name in names)
+          assert not any(re.search(r"\.(woff2?|ttf|otf|eot)$", name) for name in names)
+          header = re.search(r"Version:\s*([0-9.]+)", main).group(1)
+          constant = re.search(r"const VERSION = '([0-9.]+)'", main).group(1)
+          assert header == constant == "1.3.0", (header, constant)
+          print(f"{len(names)} files OK")
+          PY
+      - name: Upload the ZIP artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MahaLogin-1.3.0
+          path: dist/MahaLogin-1.3.0.zip
+          if-no-files-found: error
+
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check release source against checksums
+        run: |
+          if [ -f "dist/MahaLogin-1.3.0.zip" ] && [ -f SHA256SUMS.txt ]; then
+            sha256sum -c SHA256SUMS.txt
+          else
+            echo "No bundled ZIP in the repository; checksums are attached to the release."
+          fi

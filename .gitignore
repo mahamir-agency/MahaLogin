@@ -1,0 +1,24 @@
+# Build output and local packages
+dist/
+*.zip
+
+# Secrets and local config (never commit)
+.env*
+*.pem
+*.key
+*.pfx
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.orig
+.DS_Store
+Thumbs.db
+
+# Editors and caches
+.idea/
+.vscode/
+node_modules/
+__pycache__/
+*.pyc
